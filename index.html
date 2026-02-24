@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Age Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #0a0a0f;
+    --paper: #f5f0e8;
+    --gold: #c9a84c;
+    --rust: #b34a2f;
+    --muted: #7a7060;
+    --line: #d4cfc4;
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 39px, var(--line) 39px, var(--line) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(212,207,196,0.3) 39px, rgba(212,207,196,0.3) 40px);
+    background-size: 40px 40px;
+  }
+
+  .container {
+    max-width: 680px;
+    width: 100%;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 3rem;
+    animation: fadeDown 0.8s ease both;
+  }
+
+  .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin-bottom: 0.5rem;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    font-weight: 900;
+    line-height: 1;
+    color: var(--ink);
+    position: relative;
+    display: inline-block;
+  }
+
+  h1::after {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--gold);
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--ink);
+    padding: 2.5rem;
+    box-shadow: 6px 6px 0 var(--ink);
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+
+  .field {
+    margin-bottom: 1.5rem;
+  }
+
+  label {
+    display: block;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+
+  input {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 1rem;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  input:focus {
+    border-color: var(--ink);
+    box-shadow: 3px 3px 0 var(--gold);
+  }
+
+  button {
+    width: 100%;
+    padding: 1rem;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 4px 4px 0 var(--gold);
+    margin-top: 0.5rem;
+  }
+
+  button:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--gold);
+  }
+
+  button:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--gold);
+  }
+
+  .result {
+    display: none;
+    margin-top: 2rem;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .result.visible { display: block; }
+
+  .greeting {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 1.5rem;
+    color: var(--rust);
+  }
+
+  .greeting span {
+    color: var(--ink);
+    font-style: italic;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .grid-bottom {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+
+  .unit {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    padding: 1rem 0.75rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s;
+  }
+
+  .unit:hover { transform: translateY(-2px); }
+
+  .unit::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--gold);
+  }
+
+  .unit-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: var(--ink);
+    display: block;
+    line-height: 1;
+  }
+
+  .unit-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 0.3rem;
+    display: block;
+  }
+
+  .big-unit {
+    border-top-color: var(--rust);
+  }
+  .big-unit::before { background: var(--rust); }
+  .big-unit .unit-value { font-size: 2.4rem; }
+
+  .seconds-ticker {
+    animation: pulse 1s ease infinite;
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 1.5rem 0;
+    color: var(--muted);
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+
+  .total-seconds {
+    text-align: center;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  .total-seconds strong {
+    color: var(--rust);
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
+
+  @media (max-width: 480px) {
+    .grid, .grid-bottom { grid-template-columns: repeat(2, 1fr); }
+    .card { padding: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <p class="eyebrow">Time Since Birth</p>
+    <h1>Age Calculator</h1>
+  </header>
+
+  <div class="card">
+    <div class="field">
+      <label for="name">Your Name</label>
+      <input type="text" id="name" placeholder="Enter your name..." autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="dob">Date of Birth</label>
+      <input type="date" id="dob" max="">
+    </div>
+    <button onclick="calculate()">Calculate My Age →</button>
+
+    <div class="result" id="result">
+      <div class="divider">Your Age</div>
+      <p class="greeting" id="greeting"></p>
+
+      <div class="grid">
+        <div class="unit big-unit">
+          <span class="unit-value" id="years">0</span>
+          <span class="unit-label">Years</span>
+        </div>
+        <div class="unit big-unit">
+          <span class="unit-value" id="months">0</span>
+          <span class="unit-label">Months</span>
+        </div>
+        <div class="unit big-unit">
+          <span class="unit-value" id="days">0</span>
+          <span class="unit-label">Days</span>
+        </div>
+      </div>
+
+      <div class="grid-bottom" style="margin-top:1rem">
+        <div class="unit">
+          <span class="unit-value" id="hours">0</span>
+          <span class="unit-label">Hours</span>
+        </div>
+        <div class="unit">
+          <span class="unit-value" id="minutes">0</span>
+          <span class="unit-label">Minutes</span>
+        </div>
+        <div class="unit">
+          <span class="unit-value seconds-ticker" id="seconds">0</span>
+          <span class="unit-label">Seconds ●</span>
+        </div>
+      </div>
+
+      <div class="divider">Total</div>
+      <p class="total-seconds" id="total"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Set max date to today
+  document.getElementById('dob').max = new Date().toISOString().split('T')[0];
+
+  let dob = null;
+  let ticker = null;
+
+  function calculate() {
+    const name = document.getElementById('name').value.trim() || 'Friend';
+    const dobVal = document.getElementById('dob').value;
+
+    if (!dobVal) {
+      alert('Please enter your date of birth.');
+      return;
+    }
+
+    dob = new Date(dobVal);
+    const today = new Date();
+    if (dob > today) {
+      alert('Date of birth cannot be in the future.');
+      return;
+    }
+
+    document.getElementById('greeting').innerHTML =
+      `Hello, <span>${name}!</span> You have lived for...`;
+
+    const result = document.getElementById('result');
+    result.classList.add('visible');
+
+    if (ticker) clearInterval(ticker);
+    updateAge();
+    ticker = setInterval(updateAge, 1000);
+  }
+
+  function updateAge() {
+    const now = new Date();
+    const born = dob;
+
+    let years = now.getFullYear() - born.getFullYear();
+    let months = now.getMonth() - born.getMonth();
+    let days = now.getDate() - born.getDate();
+
+    if (days < 0) {
+      months--;
+      const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+      days += prevMonth.getDate();
+    }
+    if (months < 0) {
+      years--;
+      months += 12;
+    }
+
+    const totalMs = now - born;
+    const totalSeconds = Math.floor(totalMs / 1000);
+    const totalMinutes = Math.floor(totalMs / 60000);
+    const totalHours = Math.floor(totalMs / 3600000);
+
+    const hours = now.getHours() - born.getHours();
+    const minutes = now.getMinutes() - born.getMinutes();
+    const seconds = now.getSeconds() - born.getSeconds();
+
+    // Compute remaining hours, minutes, seconds within the day component
+    let h = now.getHours() - born.getHours();
+    let m = now.getMinutes() - born.getMinutes();
+    let s = now.getSeconds() - born.getSeconds();
+
+    if (s < 0) { s += 60; m--; }
+    if (m < 0) { m += 60; h--; }
+    if (h < 0) { h += 24; days--; if (days < 0) { months--; const pm = new Date(now.getFullYear(), now.getMonth(), 0); days += pm.getDate(); } if (months < 0) { years--; months += 12; } }
+
+    document.getElementById('years').textContent = years.toLocaleString();
+    document.getElementById('months').textContent = months;
+    document.getElementById('days').textContent = days;
+    document.getElementById('hours').textContent = h;
+    document.getElementById('minutes').textContent = m;
+    document.getElementById('seconds').textContent = s;
+
+    document.getElementById('total').innerHTML =
+      `<strong>${totalSeconds.toLocaleString()}</strong> total seconds lived &nbsp;·&nbsp; <strong>${totalMinutes.toLocaleString()}</strong> total minutes &nbsp;·&nbsp; <strong>${totalHours.toLocaleString()}</strong> total hours`;
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') calculate();
+  });
+</script>
+</body>
+</html>
